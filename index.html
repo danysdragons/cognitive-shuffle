@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090f24">
+<title>Drift · Cognitive Shuffle</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="scene.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<header>
+<button class="brand" id="theme"></button>
+<button id="help"><i data-icon="help"></i>How it works</button>
+<button id="full" aria-label="Toggle fullscreen"><i data-icon="expand"></i></button>
+</header>
+<main>
+<section class="prompt">
+<div class="eyebrow" id="label">Cognitive shuffle</div>
+<h1 aria-live="polite">Lantern</h1>
+<p id="hint">Picture this in your mind.</p>
+</section>
+<section class="player" aria-label="Playback">
+<div class="controls">
+<button id="reset" aria-label="Reset session" title="Reset session"><i data-icon="reset"></i></button>
+<button id="play" aria-label="Start session"><i data-icon="play"></i></button>
+<button id="next" aria-label="Next word" title="Next word"><i data-icon="next"></i></button>
+</div>
+<div class="time"><span id="elapsed">0:00</span><progress value="0" max="900" aria-label="Session progress"></progress><span id="total">15:00</span></div>
+</section>
+<section class="settings" aria-label="Session settings"></section>
+</main>
+<dialog aria-labelledby="heading">
+<form method="dialog"><button aria-label="Close" id="close">×</button></form>
+<h2 id="heading"></h2>
+<div id="content"></div>
+</dialog>
+</body></html>
