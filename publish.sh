@@ -1,17 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
-repo=danysdragons/cognitive-shuffle
-url=https://github.com/$repo.git
-gh api "repos/$repo" --jq .full_name
-if ! git remote get-url origin >/dev/null 2>&1; then
-  git remote add origin "$url"
-fi
-if [[ "$(git remote get-url --push origin)" != "$url" ]]; then
-  echo "Unexpected push destination. Check origin." >&2
+if [[ $(git branch --show-current) != main ]]; then
+  echo 'Run this from main.' >&2
   exit 1
 fi
-git push -u origin main
-if ! gh api "repos/$repo/pages" --jq .html_url 2>/dev/null; then
-  gh api -X POST "repos/$repo/pages" -f 'source[branch]=main' -f 'source[path]=/docs' --jq .html_url
+if [[ ${GITHUB_ACTIONS:-} != true ]]; then
+  git push -u origin main
 fi
-gh api "repos/$repo/pages" --jq '{source,status,html_url}'
+git fetch origin main gh-pages
+if [[ $(git rev-parse HEAD) != $(git rev-parse origin/main) ]]; then
+  echo 'A newer main commit exists. Skipping this deployment.'
+  exit 0
+fi
+tree=$(git rev-parse HEAD:docs)
+if [[ $tree != $(git rev-parse 'origin/gh-pages^{tree}') ]]; then
+  git cat-file -e HEAD:docs/index.html
+  git config user.name >/dev/null || git config user.name 'Drift publisher'
+  git config user.email >/dev/null || git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+  commit=$(git commit-tree "$tree" -p origin/gh-pages -m "Publish Drift from $(git rev-parse --short HEAD)")
+  git push origin "$commit:refs/heads/gh-pages"
+fi
+# Pushes made with GITHUB_TOKEN do not trigger a Pages build automatically.
+if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+  gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+fi

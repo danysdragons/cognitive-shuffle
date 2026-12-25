@@ -1,0 +1,23 @@
+name: Publish Drift
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', 'publish.sh', '.github/workflows/publish.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: publish-drift
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: bash publish.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
