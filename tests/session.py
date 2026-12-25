@@ -59,6 +59,30 @@ with sync_playwright() as pw:
     for width in (320,390,700,720,850,900,1366):
         page.set_viewport_size({"width":width,"height":740})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),width
+    click("text=Mode")
+    click("text=Random")
+    click("text=Pace")
+    page.get_by_text("10 sec",exact=True).click()
+    click("text=Mode")
+    click("text=Seed word")
+    page.fill("#seed", "c4ke")
+    click("#save")
+    assert page.is_visible("#seed")
+    page.fill("#seed", "cake")
+    click("#save")
+    assert word() == "C"
+    click("#play")
+    page.clock.fast_forward(42000)
+    assert word() == "C"
+    for letter in "AKE":
+        click("#next")
+        assert word() == letter
+    click("#next")
+    assert "CAKE" not in page.inner_text("#label")
+    click("#reset")
+    assert word() == "C"
+    page.reload()
+    assert word() == "C"
     assert not errors, errors
     browser.close()
     print("Session and layout checks passed")

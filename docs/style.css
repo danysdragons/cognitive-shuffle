@@ -63,3 +63,5 @@ header{padding:18px 4%;gap:2px}.brand{font-size:28px;gap:6px}.brand svg{width:28
 }
 @media(max-width:370px){.settings button{gap:5px;font-size:13px}.settings{width:96%}#help{font-size:12px}}
 [hidden]{display:none}h1{white-space:nowrap}button:disabled{opacity:.45}
+#seed{display:block;margin:10px 0;width:100%;padding:12px;border:1px solid #ffffff42;background:#0c142a;color:var(--white);border-radius:10px;font:inherit;text-transform:uppercase;letter-spacing:2px}
+#content #suggest{justify-content:center;color:var(--gold)}

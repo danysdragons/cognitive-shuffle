@@ -36,28 +36,33 @@ Shell Spoon Sunflower Star Sailboat Soap Scarf Socks Seal Snowflake Swan Stone
 Table Tiger Turtle Tomato Teapot Tent Train Tulip Tree Towel
 Umbrella Valley Vase Violin Velvet Window Whale Walnut Willow Wheel Wave Wool Yarn Zebra`.split(/\s+/)
 const choices = {
- Mode:['Random','By letter','Custom'],
+ Mode:['Random','Seed word','By letter','Custom'],
  Pace:['5 sec','8 sec','10 sec','15 sec','20 sec','30 sec','Manual'],
  Timer:['5 min','10 min','15 min','20 min','30 min','45 min','60 min'],
  Voice:['Off','On','Slow']
 }
 const details = {
+ 'Seed word':'Think of your own objects for each letter of a word.',
  Random:'Imagine unrelated objects, one at a time.',
  'By letter':'Picture three words with the same initial, then switch letters.',
  Custom:'Make your own list of words to shuffle.',
  Manual:'Tap next when you’re ready.',On:'Hear each word at a gentle pace.',Slow:'Hear each word more slowly.'
 }
-const settings={Mode:'Random',Pace:'10 sec',Timer:'15 min',Voice:'Off',list:[]}
+const settings={Mode:'Random',Pace:'10 sec',Timer:'15 min',Voice:'Off',seed:'CAKE',list:[]}
 try {
  const saved=JSON.parse(localStorage.getItem('drift'))
  if(saved){
   for(const key in choices) if(choices[key].includes(saved[key])) settings[key]=saved[key]
+  if(/^[A-Z]{2,12}$/.test(saved.seed || '')) settings.seed=saved.seed
   if(Array.isArray(saved.list)&&saved.list.length>=2) settings.list=saved.list
   else if(settings.Mode==='Custom') settings.Mode='Random'
  }
 } catch {}
 const modal=$('dialog'), content=$('#content'), play=$('#play'), title=$('h1')
 let elapsed=0, lastWord=0, started=0, interval=null, deck=[], current='', previousLetter=''
+const seedMode=()=>settings.Mode==='Seed word'
+const seeds=['CAKE','PINE','BOAT','LAMP','CLOUD','MINT','PEAR','STONE','BOWL','SAND','PLUM']
+let seedWord='', position=-1
 const limit=()=>parseInt(settings.Timer)*60
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 function update(){
@@ -69,7 +74,7 @@ function update(){
 function speak(){
  window.speechSynthesis?.cancel()
  if(!interval || settings.Voice==='Off') return
- const message=new SpeechSynthesisUtterance(current)
+ const message=new SpeechSynthesisUtterance(seedMode() ? 'Letter '+current : current)
  message.lang='en-US'
  message.rate=settings.Voice==='Slow'?.65:.9
  message.onerror=e=>{
@@ -86,6 +91,19 @@ function shuffle(items){
  return copy
 }
 function advance(first=false){
+ if(seedMode()){
+  if(++position>=seedWord.length){
+   seedWord=shuffle(seeds.filter(word=>word!==seedWord))[0]
+   position=0
+  }
+  current=seedWord[position]
+  title.textContent=current
+  title.style.fontSize=''
+  $('#label').textContent=seedWord+' · '+(position+1)+' of '+seedWord.length
+  $('#hint').textContent='Picture things starting with '+current+'.'
+  speak()
+  return
+ }
  if(!deck.length){
   if(settings.Mode==='By letter'){
    const letters=[...new Set(words.map(w=>w[0]))].filter(l=>l!==previousLetter && words.filter(w=>w[0]===l).length>=3)
@@ -120,6 +138,11 @@ function reset(first=false){
  elapsed=0
  pause()
  deck=[]
+ seedWord=settings.seed
+ position=-1
+ const action=seedMode()?'Next letter':'Next word'
+ $('#next').title=action
+ $('#next').setAttribute('aria-label',action)
  advance(first)
  update()
 }
@@ -132,7 +155,7 @@ function tick(){
   title.style.fontSize=''
   $('#label').textContent='Session complete'
   $('#hint').textContent='Let the last image fade.'
- } else if(elapsed-lastWord>=parseInt(settings.Pace)) advance()
+ } else if(!seedMode() && elapsed-lastWord>=parseInt(settings.Pace)) advance()
 }
 play.onclick=()=>{
  if(interval){ tick(); pause(); return }
@@ -160,6 +183,31 @@ function select(key,value){
  update()
  renderSettings()
 }
+function editSeed(){
+ openPanel('Seed word')
+ content.innerHTML=`<p>Pick a neutral word. For each letter, picture as many objects as you like, one at a time. Tap next when you run out of ideas. A new word follows the last letter.</p>
+ <label for="seed">Starting word · 2–12 letters</label>
+ <input id="seed" maxlength="12" autocomplete="off" spellcheck="false">
+ <button id="suggest">Suggest another word</button>
+ <button id="save">Use this word</button>`
+ const input=$('#seed')
+ input.value=settings.seed
+ input.oninput=()=>input.setCustomValidity('')
+ $('#suggest').onclick=()=>{
+  input.value=shuffle(seeds.filter(word=>word!==input.value.toUpperCase()))[0]
+  input.setCustomValidity('')
+ }
+ $('#save').onclick=()=>{
+  if(!/^[a-zA-Z]{2,12}$/.test(input.value.trim())){
+   input.setCustomValidity('Use 2 to 12 letters from A to Z.')
+   input.reportValidity()
+   return
+  }
+  settings.seed=input.value.trim().toUpperCase()
+  select('Mode','Seed word')
+ }
+ input.onkeydown=e=>{if(e.key==='Enter') $('#save').click()}
+}
 function editList(){
  openPanel('Custom words')
  content.innerHTML='<p>Enter at least two different words, separated by commas or new lines. Up to 20 characters each.</p><textarea rows="5" aria-label="Custom words" placeholder="Pebble, kite, pear"></textarea><button id="save">Use these words</button>'
@@ -182,15 +230,21 @@ function renderSettings(){
  $('.settings').replaceChildren()
  for(const key in choices){
   const button=document.createElement('button')
-  button.innerHTML=icon(key)+'<span><small>'+key+'</small>'+settings[key]+'</span>'+icon('down')
+  const manual=seedMode() && key==='Pace'
+  const display=manual?'Manual':settings[key]
+  button.innerHTML=icon(key)+'<span><small>'+key+'</small>'+display+'</span>'+icon('down')
   button.onclick=()=>{
    openPanel(key)
+   if(manual){
+    content.innerHTML='<p>Seed word mode is self-paced. Tap next to move to another letter. Press play to start the sleep timer. For automatic prompts, choose another mode.</p>'
+    return
+   }
    for(const value of choices[key]){
     const option=document.createElement('button')
     const active=settings[key]===value
     option.setAttribute('aria-pressed',active)
     option.innerHTML='<span>'+value+(details[value]?'<small>'+details[value]+'</small>':'')+'</span>'+(active?'✓':'')
-    option.onclick=()=>value==='Custom'?editList():select(key,value)
+    option.onclick=()=>value==='Seed word'?editSeed():value==='Custom'?editList():select(key,value)
     if(key==='Voice'&&value!=='Off'&&!window.speechSynthesis) option.disabled=true
     content.append(option)
    }
@@ -201,7 +255,7 @@ function renderSettings(){
 }
 $('#help').onclick=()=>{
  openPanel('How it works')
- content.innerHTML='<p>Settle in and press play. Picture each word as a separate image. Notice a color or texture, then let it go when the next word appears. There’s no story to follow or list to remember.</p><p>Choose a mode and pace that feel easy. Changing modes starts a fresh session. Turn on Voice to close your eyes. Keep the page open and the screen unlocked.</p><p>The session ends quietly when the timer runs out.</p>'
+ content.innerHTML='<p>Settle in and press play. Picture each word as a separate image. Notice a color or texture, then let it go when the next word appears. There’s no story to follow or list to remember.</p><p>In Seed word mode, try CAKE. Picture a cup, a cloud, then a canoe. Tap next to move to A whenever you like. There’s no target count.</p><p>Choose a mode and pace that feel easy. Changing modes starts a fresh session. Turn on Voice to close your eyes. Keep the page open and the screen unlocked.</p><p>The session ends quietly when the timer runs out.</p>'
 }
 if(!document.fullscreenEnabled) $('#full').hidden=true
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()

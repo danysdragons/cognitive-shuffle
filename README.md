@@ -15,3 +15,9 @@ Edit files under docs in GitHub's web editor or in a cloud checkout. Commit to m
 ## Local checks in the cloud
 
 Run `python -m http.server 3000 --directory docs`. With Python Playwright and Chromium installed, run `python tests/session.py` in a second shell. Set APP_URL to test another deployment.
+
+## Self-paced seed words
+
+Choose **Mode → Seed word** and enter a neutral word or ask for a suggestion. Picture objects starting with the displayed letter. Tap Next to move through the letters in order. A fresh seed follows the final letter. Play starts the timer and enables spoken letter cues if selected. Reset returns to your chosen seed.
+
+Based on the exercise described in [BBC Future’s article on cognitive shuffling](https://www.bbc.com/future/article/20260311-cognitive-shuffling-the-micro-dreaming-technique-that-helps-your-brain-to-rest). This is a relaxation exercise. Research on sleep outcomes is still limited.
