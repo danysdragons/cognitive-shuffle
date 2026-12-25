@@ -4,13 +4,11 @@ Cognitive shuffling for mental breaks, imagery practice and bedtime. Switch mode
 
 Preferences and custom words use browser storage. Optional speech uses the browser's speech synthesis service, which can use online voices. Keep the page visible and the device unlocked for reliable playback.
 
-## GitHub Pages from a phone
+## [Open Drift](https://danysdragons.github.io/cognitive-shuffle/)
 
-The static site lives in `docs/` with relative URLs and no build dependencies. After the first push, use **Settings → Pages → Deploy from a branch → main → /docs → Save**. GitHub Pages publishes subsequent changes pushed to main. GitHub Free requires a public repository. The site is generally public even when the repository is private.
+To update the app from your phone or tablet, edit files under `docs/` on GitHub and commit to `main`, or merge a pull request. The **Publish Drift** workflow copies the committed site to the root of `gh-pages` and requests a GitHub Pages build. Follow both runs in [Actions](https://github.com/danysdragons/cognitive-shuffle/actions).
 
-Alternatively run `bash publish.sh` in an authenticated cloud shell in this checkout to push main and enable branch publishing. The GitHub account needs write access and permission to manage Pages. The script assumes the empty repository already exists.
-
-Edit files under docs in GitHub's web editor or in a cloud checkout. Commit to main or merge a pull request to deploy. Check the Pages build in Actions.
+Keep Pages set to **Deploy from a branch → gh-pages → / (root)**. Direct edits on that branch will be overwritten. The site uses relative URLs and requires no build dependencies. To retry a deployment, choose **Publish Drift → Run workflow** on main.
 
 ## Local checks in the cloud
 
