@@ -1,5 +1,6 @@
 const $ = selector => document.querySelector(selector)
 const paths = {
+ sun:'M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0',
  moon:'M20 15A9 9 0 0 1 9 3a9.5 9.5 0 1 0 11 12Z M17 2v6m-3-3h6m1 4v3m-1.5-1.5h3',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3h.01',
  expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
@@ -19,6 +20,23 @@ function icon(name) {
 }
 document.querySelectorAll('i').forEach(i=>i.outerHTML=icon(i.dataset.icon))
 
+function setTheme(day){
+ document.body.classList.toggle('day',day)
+ const button=$('#theme')
+ button.innerHTML=icon(day?'sun':'moon')+'Drift'
+ button.title=day?'Use night theme':'Use daylight theme'
+ button.setAttribute('aria-label','Drift · '+button.title)
+ paint()
+}
+let themePreference
+try{themePreference=localStorage.getItem('drift-theme')}catch{}
+setTheme(themePreference ? themePreference==='day' : matchMedia('(prefers-color-scheme: light)').matches)
+$('#theme').onclick=()=>{
+ const day=!document.body.classList.contains('day')
+ setTheme(day)
+ try{localStorage.setItem('drift-theme',day?'day':'night')}catch{}
+}
+
 const words = `Lantern Apple Anchor Apron Acorn Almond Arch Arrow
 Basket Button Bamboo Bowl Bridge Balloon Book Beach Berry Blanket Boot Bell
 Candle Cloud Cabin Cherry Canoe Clock Coral Cup Cactus Clover Carpet Castle
@@ -36,13 +54,14 @@ Shell Spoon Sunflower Star Sailboat Soap Scarf Socks Seal Snowflake Swan Stone
 Table Tiger Turtle Tomato Teapot Tent Train Tulip Tree Towel
 Umbrella Valley Vase Violin Velvet Window Whale Walnut Willow Wheel Wave Wool Yarn Zebra`.split(/\s+/)
 const choices = {
- Mode:['Random','Seed word','By letter','Custom'],
+ Mode:['Random','Switch','Seed word','By letter','Custom'],
  Pace:['5 sec','8 sec','10 sec','15 sec','20 sec','30 sec','Manual'],
- Timer:['5 min','10 min','15 min','20 min','30 min','45 min','60 min'],
+ Timer:['Untimed','1 min','3 min','5 min','10 min','15 min','20 min','30 min','45 min','60 min'],
  Voice:['Off','On','Slow']
 }
 const details = {
  'Seed word':'Think of your own objects for each letter of a word.',
+ Switch:'Shift your attention between shape, texture, color and setting.',
  Random:'Imagine unrelated objects, one at a time.',
  'By letter':'Picture three words with the same initial, then switch letters.',
  Custom:'Make your own list of words to shuffle.',
@@ -63,18 +82,26 @@ let elapsed=0, lastWord=0, started=0, interval=null, deck=[], current='', previo
 const seedMode=()=>settings.Mode==='Seed word'
 const seeds=['CAKE','PINE','BOAT','LAMP','CLOUD','MINT','PEAR','STONE','BOWL','SAND','PLUM']
 let seedWord='', position=-1
-const limit=()=>parseInt(settings.Timer)*60
+const cues=['Trace its outline in your mind.','Imagine how it feels to touch.','Picture it in a different color.','Imagine where you might find it.']
+let cueIndex=-1
+const limit=()=>settings.Timer==='Untimed'?Infinity:parseInt(settings.Timer)*60
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 function update(){
  $('#elapsed').textContent=clock(elapsed)
- $('#total').textContent=clock(limit())
+ const timed=Number.isFinite(limit())
+ $('.time').classList.toggle('untimed',!timed)
+ $('progress').hidden=!timed
+ $('#total').textContent=timed?clock(limit()):'Untimed'
+ if(!timed) return
  $('progress').max=limit()
  $('progress').value=elapsed
 }
 function speak(){
  window.speechSynthesis?.cancel()
  if(!interval || settings.Voice==='Off') return
- const message=new SpeechSynthesisUtterance(seedMode() ? 'Letter '+current : current)
+ let prompt=seedMode() ? 'Letter '+current : current
+ if(settings.Mode==='Switch') prompt+='. '+cues[cueIndex]
+ const message=new SpeechSynthesisUtterance(prompt)
  message.lang='en-US'
  message.rate=settings.Voice==='Slow'?.65:.9
  message.onerror=e=>{
@@ -124,6 +151,10 @@ function advance(first=false){
  title.style.fontSize=`min(12.7vh,16vw,${9200/width}vw)`
  $('#label').textContent=settings.Mode==='By letter'?'Letter '+current[0]:'Cognitive shuffle'
  $('#hint').textContent='Picture this in your mind.'
+ if(settings.Mode==='Switch'){
+  cueIndex=(cueIndex+1)%cues.length
+  $('#hint').textContent=cues[cueIndex]
+ }
  if(!first && !matchMedia('(prefers-reduced-motion: reduce)').matches) title.animate([{opacity:.2},{opacity:1}],450)
  speak()
 }
@@ -138,6 +169,7 @@ function reset(first=false){
  elapsed=0
  pause()
  deck=[]
+ cueIndex=-1
  seedWord=settings.seed
  position=-1
  const action=seedMode()?'Next letter':'Next word'
@@ -151,10 +183,10 @@ function tick(){
  update()
  if(elapsed>=limit()){
   pause()
-  title.textContent='Rest'
+  title.textContent='Done'
   title.style.fontSize=''
   $('#label').textContent='Session complete'
-  $('#hint').textContent='Let the last image fade.'
+  $('#hint').textContent='Take a moment before moving on.'
  } else if(!seedMode() && elapsed-lastWord>=parseInt(settings.Pace)) advance()
 }
 play.onclick=()=>{
@@ -236,7 +268,7 @@ function renderSettings(){
   button.onclick=()=>{
    openPanel(key)
    if(manual){
-    content.innerHTML='<p>Seed word mode is self-paced. Tap next to move to another letter. Press play to start the sleep timer. For automatic prompts, choose another mode.</p>'
+    content.innerHTML='<p>Seed word mode is self-paced. Tap next to move to another letter. Press play to start the session. For automatic prompts, choose another mode.</p>'
     return
    }
    for(const value of choices[key]){
@@ -255,7 +287,7 @@ function renderSettings(){
 }
 $('#help').onclick=()=>{
  openPanel('How it works')
- content.innerHTML='<p>Settle in and press play. Picture each word as a separate image. Notice a color or texture, then let it go when the next word appears. There’s no story to follow or list to remember.</p><p>In Seed word mode, try CAKE. Picture a cup, a cloud, then a canoe. Tap next to move to A whenever you like. There’s no target count.</p><p>Choose a mode and pace that feel easy. Changing modes starts a fresh session. Turn on Voice to close your eyes. Keep the page open and the screen unlocked.</p><p>The session ends quietly when the timer runs out.</p>'
+ content.innerHTML='<p>Press play for a quick break or a longer wind-down. Picture each word as a separate image. Notice a color or texture, then let it go when the next word appears. There’s no story to follow or list to remember.</p><p>In Seed word mode, try CAKE. Picture a cup, a cloud, then a canoe. Tap next to move to A whenever you like. There’s no target count.</p><p>Choose a mode and pace that feel easy. Changing modes starts a fresh session. Turn on Voice to close your eyes. Keep the page open and the screen unlocked.</p><p>Try Switch for a one-minute exercise in changing focus, or choose Untimed to go at your own pace. Tap the Drift logo to change between daylight and night.</p>'
 }
 if(!document.fullscreenEnabled) $('#full').hidden=true
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()

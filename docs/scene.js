@@ -1,6 +1,7 @@
 // Draw the same landscape at any screen size.
 function paint() {
  const canvas = document.querySelector('canvas')
+ const day=document.body.classList.contains("day")
  const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio,2)
  canvas.width = w*d
  canvas.height = h*d
@@ -14,14 +15,15 @@ function paint() {
   c.fillStyle = g
   c.fillRect(0,0,w,h)
  }
- gradient([[0,'#090f24'],[.29,'#1b2953'],[.48,'#504e89'],[.59,'#ba8296'],[.62,'#e0a689'],[.621,'#8675a1'],[.74,'#323e69'],[1,'#090f20']])
+ if(day) gradient([[0,'#85c6ed'],[.34,'#c4e5f5'],[.60,'#ffe2ab'],[.621,'#92bdcf'],[.8,'#375273'],[1,'#14233c']])
+ else gradient([[0,'#090f24'],[.29,'#1b2953'],[.48,'#504e89'],[.59,'#ba8296'],[.62,'#e0a689'],[.621,'#8675a1'],[.74,'#323e69'],[1,'#090f20']])
  function dot(x,y,r,color) {
   c.fillStyle=color
   c.beginPath()
   c.arc(x,y,r,0,7)
   c.fill()
  }
- for(let i=0;i<w*h/1600;i++){
+ for(let i=0;!day && i<w*h/1600;i++){
   let x=rand()*w,y=rand()*h*.56,r=rand()**4*1.35+.32
   if(Math.abs(x-w/2)<w*.21 && y>h*.17) r*=.4
   dot(x,y,r,'rgba(255,244,218,'+(rand()*.7+.25)+')')
@@ -38,6 +40,7 @@ function paint() {
  dot(mx,my,R*4,halo)
  c.save()
  c.translate(mx,my)
+ if(day) dot(0,0,R,'#fff5ca')
  c.rotate(-.52)
  c.fillStyle='#ffedbc'
  c.beginPath()
@@ -92,5 +95,4 @@ function paint() {
  ridge([.62,.729,.795,.815,.86,.87,.84,.80,.74,.665,.61],'#090f20',h*.23)
  gradient([[0,'#090f2000'],[.45,'#090f2000'],[.64,'#090f2040'],[.83,'#090f20f5'],[1,'#090f20']])
 }
-paint()
 addEventListener('resize',paint)

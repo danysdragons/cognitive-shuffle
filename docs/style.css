@@ -65,3 +65,12 @@ header{padding:18px 4%;gap:2px}.brand{font-size:28px;gap:6px}.brand svg{width:28
 [hidden]{display:none}h1{white-space:nowrap}button:disabled{opacity:.45}
 #seed{display:block;margin:10px 0;width:100%;padding:12px;border:1px solid #ffffff42;background:#0c142a;color:var(--white);border-radius:10px;font:inherit;text-transform:uppercase;letter-spacing:2px}
 #content #suggest{justify-content:center;color:var(--gold)}
+.brand{padding:0}
+.time.untimed{justify-content:center}
+.untimed #total{border-left:1px solid #ffffff66;padding-left:15px}
+.day header,.day #help,.day #full,.day .prompt,.day #hint,.day .eyebrow,.day .brand svg{color:#122b46}
+.day .eyebrow:before,.day .eyebrow:after{background:#122b4688}
+.day h1{text-shadow:none}
+.day .controls button:not(#play){background:#162541ab;border-radius:50%}
+.day .time{background:#14233ccc;border-radius:20px;padding:5px 12px}
+@media(max-width:700px){.day .prompt{top:24%}#hint{font-size:clamp(13px,4vw,15px)}}

@@ -1,6 +1,6 @@
 # Drift
 
-A quiet cognitive shuffle for bedtime. Press play and picture each prompt independently. Random cycles through a shuffled deck, By letter groups prompts in threes, and Custom shuffles words you supply. Pick a pace or advance manually. A sleep timer ends playback without an alarm.
+Cognitive shuffling for mental breaks, imagery practice and bedtime. Switch mode changes the mental task on each prompt. Try one or three minutes, or choose Untimed. Tap the Drift logo to toggle daylight and night themes. Press play and picture each prompt independently. Random cycles through a shuffled deck, By letter groups prompts in threes, and Custom shuffles words you supply. Pick a pace or advance manually. An optional timer ends playback without an alarm.
 
 Preferences and custom words use browser storage. Optional speech uses the browser's speech synthesis service, which can use online voices. Keep the page visible and the device unlocked for reliable playback.
 

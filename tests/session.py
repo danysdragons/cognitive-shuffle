@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     assert page.inner_text("#elapsed") == paused
     click("#play")
     page.clock.fast_forward(900000)
-    assert word() == "Rest"
+    assert word() == "Done"
     assert page.inner_text("#elapsed") == "15:00"
     click("#reset")
     assert page.inner_text("#elapsed") == "0:00"
@@ -83,6 +83,26 @@ with sync_playwright() as pw:
     assert word() == "C"
     page.reload()
     assert word() == "C"
+    click("text=Mode")
+    click("text=Switch")
+    click("text=Timer")
+    click("text=Untimed")
+    assert page.is_hidden("progress")
+    cue = page.inner_text("#hint")
+    click("#play")
+    page.clock.fast_forward(3700000)
+    assert page.inner_text("#hint") != cue
+    assert page.inner_text("#label") != "Session complete"
+    click("text=Timer")
+    page.get_by_text("1 min", exact=True).click()
+    assert page.is_visible("progress")
+    click("#play")
+    page.clock.fast_forward(61000)
+    assert word() == "Done"
+    theme = page.get_attribute("#theme","title")
+    click("#theme")
+    page.reload()
+    assert page.get_attribute("#theme","title") != theme
     assert not errors, errors
     browser.close()
     print("Session and layout checks passed")
